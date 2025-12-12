@@ -1,4 +1,4 @@
-# Remotion video
+# AIVideoEditing - Remotion歌詞ビデオプロジェクト
 
 <p align="center">
   <a href="https://github.com/remotion-dev/logo">
@@ -9,46 +9,130 @@
   </a>
 </p>
 
-Welcome to your Remotion project!
+## 概要
 
-## Commands
+Remotionを使用した歌詞ビデオ生成プロジェクト。
+2つのスタイル（原稿用紙風・グリッチエフェクト）で歌詞をアニメーション表示します。
 
-**Install Dependencies**
+### 実装済み機能
 
-```console
-npm i
+- **原稿用紙スタイル** (`Lyrics`): 縦書き日本語テキストと原稿用紙グリッド
+- **グリッチエフェクト** (`GlitchLyrics`): RGBチャンネル分離、ノイズ、歪み効果
+- 歌詞の重なり回避アルゴリズム
+- ランダム配置とフェードイン・アウトアニメーション
+
+## ディレクトリ構造
+
+```
+AIVideoEditing/
+├── src/
+│   ├── Lyrics/              # 原稿用紙スタイルコンポーネント
+│   ├── Glitch/              # グリッチエフェクトコンポーネント
+│   ├── HelloWorld/          # Remotionサンプル
+│   ├── Lyrics.tsx           # 原稿用紙コンポジション
+│   ├── GlitchLyrics.tsx     # グリッチコンポジション
+│   └── Root.tsx             # ルートコンポーネント
+├── assets_raw/              # 生素材（Git LFS管理）
+├── assets_derived/          # 編集後の中間ファイル（Git管理外）
+├── renders/                 # 最終出力ファイル（Git管理外）
+└── cache/                   # キャッシュ（Git管理外）
 ```
 
-**Start Preview**
+## セットアップ
 
-```console
+### 依存関係のインストール
+
+```bash
+npm install
+```
+
+### LFSファイルの取得（大容量素材がある場合）
+
+```bash
+git lfs pull
+```
+
+## コマンド
+
+### プレビュー起動
+
+```bash
 npm run dev
 ```
 
-**Render video**
+ブラウザで http://localhost:3002 を開き、サイドバーから以下のコンポジションを選択：
+- `Lyrics` - 原稿用紙スタイル
+- `GlitchLyrics` - グリッチエフェクト
 
-```console
-npx remotion render
+### ビデオレンダリング
+
+```bash
+# 特定のコンポジションをレンダリング
+npx remotion render Lyrics output-lyrics.mp4
+npx remotion render GlitchLyrics output-glitch.mp4
 ```
 
-**Upgrade Remotion**
+### Remotionアップグレード
 
-```console
+```bash
 npx remotion upgrade
 ```
 
-## Docs
+## 歌詞データの編集
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+歌詞とタイミングは以下のファイルで管理：
 
-## Help
+- **原稿用紙スタイル**: `src/Lyrics/lyricsData.ts`
+- **グリッチスタイル**: `src/Glitch/glitchLyricsData.ts`
 
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
+各行の設定：
+```typescript
+{
+  text: "歌詞テキスト",
+  startFrame: 0,    // 表示開始フレーム（30fps）
+  endFrame: 120,    // 消滅完了フレーム
+  x: 100,           // X座標（自動計算）
+  y: 200            // Y座標（自動計算）
+}
+```
 
-## Issues
+## Git管理ルール
 
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
+### 大容量ファイル管理（Git LFS）
 
-## License
+以下の拡張子は自動的にGit LFSで管理されます：
 
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+- **動画素材**: `*.mov`, `*.mp4`, `*.avi`, `*.mxf`, `*.r3d`
+- **音声素材**: `*.wav`, `*.aif`, `*.aiff`, `*.flac`
+- **高解像度画像**: `*.exr`, `*.dpx`, `*.tif`, `*.tiff`
+
+### ファイル配置ルール
+
+- **生素材** → `assets_raw/`（Git LFS管理）
+- **編集後の中間ファイル** → `assets_derived/`（Git管理外）
+- **レンダー出力** → `renders/`（Git管理外）
+- **キャッシュ** → `cache/`（Git管理外）
+
+### 運用ルール
+
+- **100MB超のファイル**は必ずLFS追跡すること（pre-commitフックで自動チェック）
+- 派生物やレンダーは `.gitignore` で除外済み
+- リモートは二重化：origin（GitHub）/ backup（ローカルbare）
+
+## リモート
+
+- **origin**: GitHub（private）- https://github.com/hyakka87/AIVideoEditing.git
+- **backup**: ローカルバックアップ（~/git-repos/AIVideoEditing.git）
+
+## Remotionドキュメント
+
+Remotionの詳細は[公式ドキュメント](https://www.remotion.dev/docs/the-fundamentals)を参照してください。
+
+## サポート
+
+- Remotion: [Discord](https://discord.gg/6VzzNDwUwV)
+- Issue: [GitHub Issues](https://github.com/remotion-dev/remotion/issues/new)
+
+## ライセンス
+
+Remotionの一部機能には企業ライセンスが必要です。詳細は[ライセンス条項](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)を参照してください。
